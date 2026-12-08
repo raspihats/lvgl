@@ -2353,8 +2353,10 @@ static unsigned zlib_decompress(unsigned char ** out, size_t * outsize, size_t e
     else {
         ucvector v = ucvector_init(*out, *outsize);
         if(expected_size) {
-            /*reserve the memory to avoid intermediate reallocations*/
-            ucvector_resize(&v, *outsize + expected_size);
+            /*reserve the memory to avoid intermediate reallocations - and the
+              260 bytes inflateHuffmanBlock reserves ahead of what it has
+              written, or it grows the vector by half near the end*/
+            ucvector_resize(&v, *outsize + expected_size + 260);
             v.size = *outsize;
         }
         error = lodepng_zlib_decompressv(&v, in, insize, settings);
