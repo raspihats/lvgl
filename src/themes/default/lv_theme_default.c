@@ -31,10 +31,18 @@ typedef struct _my_theme_t my_theme_t;
 #define LIGHT_COLOR_CARD       lv_color_white()
 #define LIGHT_COLOR_TEXT       lv_palette_darken(LV_PALETTE_GREY, 4)
 #define LIGHT_COLOR_GREY       lv_palette_lighten(LV_PALETTE_GREY, 2)
+#ifndef DARK_COLOR_SCR
 #define DARK_COLOR_SCR         lv_color_hex(0x15171A)
+#endif
+#ifndef DARK_COLOR_CARD
 #define DARK_COLOR_CARD        lv_color_hex(0x282b30)
+#endif
+#ifndef DARK_COLOR_TEXT
 #define DARK_COLOR_TEXT        lv_palette_lighten(LV_PALETTE_GREY, 5)
+#endif
+#ifndef DARK_COLOR_GREY
 #define DARK_COLOR_GREY        lv_color_hex(0x2f3237)
+#endif
 
 #define TRANSITION_TIME         LV_THEME_DEFAULT_TRANSITION_TIME
 #define BORDER_WIDTH            LV_DPX_CALC(theme->disp_dpi, 2)
