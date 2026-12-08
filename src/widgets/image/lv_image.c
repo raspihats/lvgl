@@ -998,6 +998,20 @@ static void scale_update(lv_obj_t * obj, int32_t scale_x, int32_t scale_y)
     lv_obj_invalidate_area(obj, &a);
 }
 
+/* The scale at which `src` pixels of a picture reach across `box`. Scaled,
+ * a picture is drawn from its first pixel's centre to its last one's - over
+ * (src - 1) intervals - so box / src left the far edge one source pixel
+ * short: a 10-pixel picture stretched over 200 ended at 181. `centred`
+ * (COVER, which crops both sides alike) loses that pixel's half at each
+ * end as well, so it reaches across over (src - 2). Rounded up, so the
+ * last pixel is always reached; what passes the box is clipped. */
+static int32_t fill_scale(int32_t box, int32_t src, bool centred)
+{
+    int32_t over = src - (centred ? 2 : 1);
+    if(over < 1) over = 1;
+    return (box * LV_SCALE_NONE + over - 1) / over;
+}
+
 static void update_align(lv_obj_t * obj)
 {
     LV_ASSERT(obj != NULL);
@@ -1007,8 +1021,8 @@ static void update_align(lv_obj_t * obj)
         lv_image_set_pivot(obj, 0, 0);
         if(img->w != 0 && img->h != 0) {
             lv_obj_update_layout(obj);
-            int32_t scale_x = lv_obj_get_width(obj) * LV_SCALE_NONE / img->w;
-            int32_t scale_y = lv_obj_get_height(obj) * LV_SCALE_NONE / img->h;
+            int32_t scale_x = fill_scale(lv_obj_get_width(obj), img->w, false);
+            int32_t scale_y = fill_scale(lv_obj_get_height(obj), img->h, false);
             scale_update(obj, scale_x, scale_y);
         }
     }
@@ -1031,8 +1045,8 @@ static void update_align(lv_obj_t * obj)
         lv_image_set_pivot(obj, 0, 0);
         if(img->w != 0 && img->h != 0) {
             lv_obj_update_layout(obj);
-            int32_t scale_x = lv_obj_get_width(obj) * LV_SCALE_NONE / img->w;
-            int32_t scale_y = lv_obj_get_height(obj) * LV_SCALE_NONE / img->h;
+            int32_t scale_x = fill_scale(lv_obj_get_width(obj), img->w, true);
+            int32_t scale_y = fill_scale(lv_obj_get_height(obj), img->h, true);
             int32_t scale = LV_MAX(scale_x, scale_y);
             scale_update(obj, scale, scale);
         }
